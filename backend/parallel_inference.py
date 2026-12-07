@@ -123,6 +123,10 @@ def plan_execution(requested_workers: Optional[int] = None, device: Optional[str
     """
     device = device or detect_device()
     cores = os.cpu_count() or 4
+    # A fixed pool size for hosts where cpu_count() reports the machine rather
+    # than the slice this container was given (Cloud Run reports the host).
+    if not (requested_workers and requested_workers > 0):
+        requested_workers = int(os.getenv("INFERENCE_WORKERS", "0") or 0) or None
 
     if device == "cuda":
         # A discrete GPU is not the bottleneck here — latency is. SAHI infers one

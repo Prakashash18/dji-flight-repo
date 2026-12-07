@@ -83,6 +83,35 @@ async def cache_headers(request, call_next):
 
     return response
 
+class ForwardedHostMiddleware:
+    """
+    Restores the hostname the visitor typed when the app sits behind a proxy.
+
+    On Cloud Run the Cloudflare Worker has to address the service by its own
+    *.run.app name, so the Host header no longer says coastalpatrol.app or
+    station.coastalpatrol.app. The Worker passes the original in
+    X-Forwarded-Host; copying it back into Host keeps the station/demo split and
+    the QR code's URL correct. Opt-in, because trusting the header on a server
+    that is reachable directly would let any client choose its own hostname.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] in ("http", "websocket"):
+            headers = dict(scope.get("headers") or [])
+            fwd = headers.get(b"x-forwarded-host")
+            if fwd:
+                fwd = fwd.split(b",")[0].strip()
+                scope = dict(scope)
+                scope["headers"] = [(k, v) for k, v in scope["headers"] if k != b"host"] + [(b"host", fwd)]
+        await self.app(scope, receive, send)
+
+
+if os.getenv("TRUST_FORWARDED_HOST", "").lower() in ("1", "true", "yes"):
+    app.add_middleware(ForwardedHostMiddleware)
+
 # Register API Router
 app.include_router(api_router, prefix="/api")
 

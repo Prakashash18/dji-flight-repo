@@ -1,0 +1,21 @@
+# Only backend/ and deploy/ go into the Cloud Run image.
+.git
+mobile/
+processing_station/
+supabase/
+**/node_modules/
+**/__pycache__/
+backend/models/
+backend/model_cache/
+backend/frame_cache/
+backend/crop_cache/
+backend/tile_cache/
+backend/mission_store/
+backend/temp_uploads/
+backend/media/
+backend/static/sample.mp4
+backend/static/sample_preview.mp4
+backend/.env
+*.MP4
+*.mp4
+!backend/static/vendor/**

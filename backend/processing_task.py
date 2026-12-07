@@ -38,7 +38,9 @@ db_upload_executor = ThreadPoolExecutor(max_workers=4)
 #
 # So the frame the detector actually looked at is published with its boxes
 # already drawn on it. The box cannot drift from its own frame.
-FRAMES_DIR = os.path.join(os.path.dirname(__file__), "frame_cache")
+# FRAMES_DIR can point at a persistent mount (Cloud Run mounts a bucket there) so
+# the last patrol's replay survives the service scaling to zero.
+FRAMES_DIR = os.environ.get("FRAMES_DIR") or os.path.join(os.path.dirname(__file__), "frame_cache")
 
 # Matches the phone's own palette so the burned-in boxes and the class chips in
 # the app are the same colour. Stored BGR, which is the order OpenCV draws in.

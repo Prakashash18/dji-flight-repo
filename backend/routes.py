@@ -517,8 +517,11 @@ async def get_tile(layer: str, z: int, x: int, y_ext: str):
 # fetches every thumbnail internationally. This proxies them onto our origin so
 # a CDN can cache them, without changing the stored image_url the app relies on.
 
-CROP_CACHE_DIR = "/tmp/crop_cache" if os.environ.get("K_SERVICE") else \
-    os.path.join(os.path.dirname(__file__), "crop_cache")
+# Overridable so Cloud Run can keep crops on its bucket mount: /tmp is memory there
+# and is wiped every time the service scales to zero.
+CROP_CACHE_DIR = os.environ.get("CROP_CACHE_DIR") or (
+    "/tmp/crop_cache" if os.environ.get("K_SERVICE") else
+    os.path.join(os.path.dirname(__file__), "crop_cache"))
 SUPABASE_IMAGE_BUCKET = "litter-images"
 
 
