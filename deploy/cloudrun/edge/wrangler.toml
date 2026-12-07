@@ -1,0 +1,12 @@
+# Cloudflare Worker that fronts the Cloud Run service (see worker.js).
+# Deployed by Cloudflare Workers Builds from this folder.
+name = "coastal-patrol-edge"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Routes are attached in the dashboard (Settings -> Domains & Routes), so
+# switching coastalpatrol.app between the RunPod tunnel and Cloud Run stays a
+# deliberate step rather than a side effect of a push:
+#   coastalpatrol.app/*          zone: coastalpatrol.app
+#   station.coastalpatrol.app/*  zone: coastalpatrol.app
