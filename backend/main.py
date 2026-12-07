@@ -23,7 +23,14 @@ app = FastAPI(
 static_dir = os.path.join(os.path.dirname(__file__), "static")
 if not os.path.exists(static_dir):
     os.makedirs(static_dir)
-app.mount("/static", StaticFiles(directory=static_dir), name="static")
+# follow_symlink: on Cloud Run the sample footage is linked in from the bucket
+# mount (deploy/cloudrun/start.sh); without it StaticFiles 404s any link that
+# points outside this folder. Only links the deploy itself creates live here.
+try:
+    _static = StaticFiles(directory=static_dir, follow_symlink=True)
+except TypeError:  # Starlette older than 0.31
+    _static = StaticFiles(directory=static_dir)
+app.mount("/static", _static, name="static")
 
 # The demo page and the live feed are JSON and HTML, and both compress well:
 # a first-load /api/live goes 164KB -> 38KB. That matters when the origin is on
